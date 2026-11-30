@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escala de plantões</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f5f8;--sf:#fff;--tx:#17222f;--mu:#5d6b7c;--ln:#d9dfe7;--ac:#1f4e78;--ac2:#e4edf6;--wk:#fff4dc;--bad:#b3261e;--badbg:#fdeceb;--ok:#1d6b3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12181f;--sf:#1b232d;--tx:#e8edf3;--mu:#9aa8b8;--ln:#2c3846;--ac:#6fa8dc;--ac2:#22364a;--wk:#3a3220;--bad:#ff9b94;--badbg:#3b2220;--ok:#6fd195}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12181f;--sf:#1b232d;--tx:#e8edf3;--mu:#9aa8b8;--ln:#2c3846;--ac:#6fa8dc;--ac2:#22364a;--wk:#3a3220;--bad:#ff9b94;--badbg:#3b2220;--ok:#6fd195}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--sf);border-bottom:1px solid var(--ln);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0;font-weight:700}
+h2{font-size:16px;margin:0 0 10px}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+nav{display:flex;gap:4px;margin-bottom:16px;overflow-x:auto}
+nav button{border:0;background:transparent;color:var(--mu);font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--ac2);color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px;margin-bottom:16px}
+button.p{background:var(--ac);color:var(--bg);border:0;border-radius:8px;font:inherit;font-weight:700;padding:9px 18px;cursor:pointer}
+button.s{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:8px;font:inherit;padding:7px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;max-width:100%}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{color:var(--mu);font-weight:600;font-size:13px}
+td input[type=text]{width:100%;min-width:150px}td input[type=number]{width:80px}
+tr.wk td{background:var(--wk)}tr.bad td{background:var(--badbg)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:480px}
+.grid b{text-align:center;color:var(--mu);font-size:12px}
+.d{aspect-ratio:1;border:1px solid var(--ln);background:var(--bg);border-radius:8px;color:var(--tx);font:inherit;cursor:pointer}
+.d.w{background:var(--wk)}.d[aria-pressed=true]{background:var(--bad);color:var(--bg);border-color:var(--bad);font-weight:700}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.f label{display:flex;flex-direction:column;gap:4px;font-weight:600}.f small{font-weight:400;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--ln);border-radius:8px;padding:8px 12px;background:var(--bg)}
+.chip b{display:block;font-size:18px}
+.mu{color:var(--mu)}.tag{font-weight:700}.ok{color:var(--ok)}.no{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{color:var(--bad);margin:8px 0}
+.s[aria-pressed=true]{background:var(--ac2);color:var(--ac);border-color:var(--ac);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.7fr);gap:6px;margin-bottom:16px}
+.hd{text-align:center;color:var(--mu);font-size:12px;font-weight:600}
+.cd{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:7px 8px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.cd.wk{background:var(--wk)}.cd.bad{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.dn{display:flex;justify-content:space-between;align-items:baseline}.dn b{font-size:15px}.dw{display:none;color:var(--mu);font-size:13px}
+.shs{display:flex;gap:8px}.sh{display:flex;gap:5px;align-items:flex-start;min-width:0;flex:1}
+.sh i{font-style:normal;font-size:11px;font-weight:700;color:var(--ac);background:var(--ac2);border-radius:4px;padding:1px 5px;margin-top:1px}
+.sh>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.pl{font-size:12.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl.x{color:var(--bad);font-weight:700}
+.leg{color:var(--mu);font-size:13px;margin:0 0 10px}
+@media(max-width:760px){.cal{grid-template-columns:1fr}.hd,.em{display:none}.dw{display:inline}.cd{flex-direction:row;align-items:center;gap:12px}.dn{flex-direction:column;align-items:flex-start;min-width:62px}.shs{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Escala de plantões</h1>
+  <div class="row"><span id="saved" class="mu"></span><button class="p" id="gen">Gerar escala</button></div>
+</header>
+<main>
+  <nav role="tablist" id="tabs"></nav>
+  <div id="view"></div>
+</main>
+<script>
+const DIAS=['Domingo','Segunda','Terca','Quarta','Quinta','Sexta','Sabado'];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const KEY='escala-plantoes-v1';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={cfg:{mes:'2026-11',hs:30,hm:0,maxfs:1,pr:5},func:[],un:{},sel:0,res:null,tab:'equipe',erro:'',modo:'cal'};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.func)S=Object.assign(S,o,{res:null,erro:''});}}catch(e){}
+if(!S.func.length)for(let i=1;i<=8;i++)S.func.push({nome:'Funcionario '+i,ativo:true,peso:1,horas:0});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cfg:S.cfg,func:S.func,un:S.un,sel:S.sel,tab:S.tab}));document.getElementById('saved').textContent='Salvo neste navegador';}catch(e){}}
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const isFds=d=>[5,6,0].includes(d.getDay());
+const blocoFds=d=>{const c=new Date(d);if(c.getDay()===6)c.setDate(c.getDate()-1);if(c.getDay()===0)c.setDate(c.getDate()-2);return key(c)};
+const parseISO=s=>{const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+
+/* ---------- Algoritmo (mesma lógica do script original) ---------- */
+function gerar(){
+  const [ano,mes]=S.cfg.mes.split('-').map(Number);
+  if(!ano||!mes||mes<1||mes>12)return{erro:'Mês inválido. Escolha o mês na aba Regras.'};
+  const F=S.func.filter(f=>f.nome.trim()&&f.ativo);
+  if(F.length<2)return{erro:'Cadastre pelo menos 2 funcionários ativos.'};
+  if(new Set(F.map(f=>f.nome.trim())).size!==F.length)return{erro:'Há nomes repetidos na equipe. Use nomes diferentes.'};
+  const total=new Date(ano,mes,0).getDate();
+  const h={},pl={},pf={},ult={},blo={},rec={},ind={};
+  F.forEach(f=>{const n=f.nome.trim();h[n]=0;pl[n]=0;pf[n]=0;ult[n]=null;blo[n]={};rec[n]=0;
+    ind[n]=new Set(S.un[n]||[]);(S.un[n]||[]).forEach(s=>{if(isFds(parseISO(s)))rec[n]++;});});
+  const linhas=[];
+  const meta=f=>f.horas>0?f.horas:(S.cfg.hm>0?S.cfg.hm:S.cfg.hs*4);
+  for(let dia=1;dia<=total;dia++){
+    const data=new Date(ano,mes-1,dia),ds=data.getDay();
+    const turnos=ds===0?[['Diurno','07:00-19:00'],['Noturno','19:00-07:00']]:[['Noturno','19:00-07:00']];
+    turnos.forEach(([t,hr])=>{
+      const disp=F.filter(f=>{const n=f.nome.trim();
+        if(ind[n].has(key(data)))return false;
+        if(ult[n]&&key(ult[n])===key(new Date(data.getTime()-86400000)))return false;
+        if(isFds(data)&&(blo[n][blocoFds(data)]||0)>=S.cfg.maxfs)return false;
+        return true;});
+      const nota=f=>{const n=f.nome.trim();return(Number(f.peso)||1)+rec[n]*S.cfg.pr+Math.max(0,meta(f)-h[n])/12};
+      disp.sort((a,b)=>nota(b)-nota(a));
+      const esco=disp.slice(0,2);
+      esco.forEach(f=>{const n=f.nome.trim();h[n]+=12;pl[n]++;ult[n]=new Date(data);
+        if(isFds(data)){pf[n]++;const k=blocoFds(data);blo[n][k]=(blo[n][k]||0)+1;if(rec[n]>0)rec[n]--;}});
+      linhas.push({data,dia:DIAS[ds],t,hr,a:esco[0]?esco[0].nome.trim():'SEM COBERTURA',b:esco[1]?esco[1].nome.trim():'SEM COBERTURA',ok:esco.length===2,fds:isFds(data)});
+    });
+  }
+  return{linhas,resumo:F.map(f=>{const n=f.nome.trim();return{n,pl:pl[n],h:h[n],pf:pf[n]}})};
+}
+
+/* ---------- Interface ---------- */
+const TABS=[['equipe','Equipe'],['indisp','Indisponibilidades'],['regras','Regras'],['escala','Escala']];
+function tabs(){const n=document.getElementById('tabs');n.innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}
+function view(){tabs();const v=document.getElementById('view');
+  if(S.tab==='equipe')v.innerHTML=vEquipe();
+  else if(S.tab==='indisp')v.innerHTML=vIndisp();
+  else if(S.tab==='regras')v.innerHTML=vRegras();
+  else v.innerHTML=vEscala();}
+function vEquipe(){return `<div class="card"><h2>Equipe</h2><p class="mu">Desmarque “Ativo” para tirar alguém da escala neste mês. Peso maior dá prioridade na escolha. Horas mensais 0 usa a meta geral.</p>
+<div class="tw"><table><tr><th>Nome</th><th>Ativo</th><th>Peso</th><th>Horas mensais</th><th></th></tr>
+${S.func.map((f,i)=>`<tr><td><input type="text" data-f="${i}" data-k="nome" value="${esc(f.nome)}" aria-label="Nome"></td>
+<td><input type="checkbox" data-f="${i}" data-k="ativo" ${f.ativo?'checked':''} aria-label="Ativo"></td>
+<td><input type="number" step="0.1" min="0" data-f="${i}" data-k="peso" value="${f.peso}" aria-label="Peso"></td>
+<td><input type="number" min="0" data-f="${i}" data-k="horas" value="${f.horas}" aria-label="Horas mensais"></td>
+<td><button class="s" data-del="${i}">Remover</button></td></tr>`).join('')}</table></div>
+<p><button class="s" id="add">Adicionar funcionário</button></p></div>`}
+function vIndisp(){
+  const ativos=S.func.map((f,i)=>[f,i]).filter(([f])=>f.nome.trim());
+  if(!ativos.length)return '<div class="card">Cadastre funcionários na aba Equipe.</div>';
+  if(!S.func[S.sel])S.sel=ativos[0][1];
+  const f=S.func[S.sel],n=f.nome.trim();const [ano,mes]=S.cfg.mes.split('-').map(Number);
+  const total=new Date(ano,mes,0).getDate(),ini=new Date(ano,mes-1,1).getDay();
+  const set=new Set(S.un[n]||[]);let cel='';
+  ['D','S','T','Q','Q','S','S'].forEach(x=>cel+=`<b>${x}</b>`);
+  for(let i=0;i<ini;i++)cel+='<span></span>';
+  for(let d=1;d<=total;d++){const dt=new Date(ano,mes-1,d),k=key(dt);
+    cel+=`<button class="d ${isFds(dt)?'w':''}" data-day="${k}" aria-pressed="${set.has(k)}">${d}</button>`;}
+  const cont=[...set].filter(s=>s.startsWith(S.cfg.mes)).length;
+  return `<div class="card"><h2>Dias em que a pessoa não pode trabalhar</h2>
+<div class="row" style="margin-bottom:12px"><select id="sel" aria-label="Funcionário">${ativos.map(([x,i])=>`<option value="${i}" ${i===S.sel?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
+<span class="mu">${MESES[mes-1]} de ${ano}: ${cont} dia(s) marcado(s). Sexta, sábado e domingo estão em destaque.</span></div>
+<div class="grid">${cel}</div></div>`}
+function vRegras(){const c=S.cfg;return `<div class="card"><h2>Regras da escala</h2><div class="f">
+<label>Mês<input type="month" data-c="mes" value="${c.mes}"></label>
+<label>Horas semanais<input type="number" min="0" data-c="hs" value="${c.hs}"><small>Meta mensal = horas semanais × 4</small></label>
+<label>Horas mensais (geral)<input type="number" min="0" data-c="hm" value="${c.hm}"><small>0 usa a meta semanal</small></label>
+<label>Máx. plantões por fim de semana<input type="number" min="1" data-c="maxfs" value="${c.maxfs}"><small>Sexta a domingo contam juntos</small></label>
+<label>Peso de recuperação de fim de semana<input type="number" min="0" data-c="pr" value="${c.pr}"><small>Quem perdeu fins de semana por indisponibilidade tem prioridade</small></label></div></div>`}
+function vCal(r){
+  const [a,m]=S.cfg.mes.split('-').map(Number),total=new Date(a,m,0).getDate(),ini=(new Date(a,m-1,1).getDay()+6)%7;
+  const by={};r.linhas.forEach(l=>{(by[l.data.getDate()]=by[l.data.getDate()]||[]).push(l)});
+  const pl=n=>`<span class="pl ${n==='SEM COBERTURA'?'x':''}" title="${esc(n)}">${esc(n)}</span>`;
+  let h=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<b class="hd">${x}</b>`).join('');
+  for(let i=0;i<ini;i++)h+='<span class="em"></span>';
+  for(let d=1;d<=total;d++){const ls=by[d]||[];const fds=ls[0]&&ls[0].fds,bad=ls.some(l=>!l.ok);
+    h+=`<div class="cd ${fds?'wk':''} ${bad?'bad':''}"><div class="dn"><b>${d}</b><span class="dw">${ls[0]?ls[0].dia:''}</span></div><div class="shs">${ls.map(l=>`<div class="sh"><i title="${l.hr}">${l.t[0]}</i><div>${pl(l.a)}${pl(l.b)}</div></div>`).join('')}</div></div>`;}
+  return `<p class="leg">D = diurno 07:00–19:00 · N = noturno 19:00–07:00. Sexta a domingo em amarelo, turnos sem cobertura em vermelho.</p><div class="cal">${h}</div>`}
+function vEscala(){
+  if(S.erro)return `<div class="card msg">${esc(S.erro)}</div>`;
+  const r=S.res;if(!r)return '<div class="card">Nenhuma escala gerada ainda. Confira equipe e regras e clique em <b>Gerar escala</b>.</div>';
+  const falta=r.linhas.filter(l=>!l.ok).length;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2>${r.titulo}</h2><div class="row"><button class="s" data-modo="cal" aria-pressed="${S.modo!=='tab'}">Calendário</button><button class="s" data-modo="tab" aria-pressed="${S.modo==='tab'}">Tabela</button><button class="s" id="copy">Copiar para planilha</button></div></div>
+<p class="${falta?'no':'ok'} tag">${falta?falta+' turno(s) sem cobertura completa':'Todos os turnos cobertos'}</p>
+<div class="chips">${r.resumo.map(x=>`<div class="chip">${esc(x.n)}<b>${x.pl} plantões</b><span class="mu">${x.h} h · ${x.pf} em fim de semana</span></div>`).join('')}</div></div>
+${S.modo==='tab'?'':vCal(r)}<div class="card tw" ${S.modo==='tab'?'':'hidden'}><table><tr><th>Data</th><th>Dia</th><th>Turno</th><th>Horário</th><th>Funcionário 1</th><th>Funcionário 2</th><th>Status</th></tr>
+${r.linhas.map(l=>`<tr class="${l.ok?(l.fds?'wk':''):'bad'}"><td>${String(l.data.getDate()).padStart(2,'0')}/${String(l.data.getMonth()+1).padStart(2,'0')}/${l.data.getFullYear()}</td><td>${l.dia}</td><td>${l.t}</td><td>${l.hr}</td><td>${esc(l.a)}</td><td>${esc(l.b)}</td><td>${l.ok?'OK':'ATENÇÃO'}</td></tr>`).join('')}</table></div>`}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){S.tab=t.dataset.tab;save();view();}
+  else if(t.id==='gen'){const r=gerar();if(r.erro){S.erro=r.erro;S.res=null;}else{S.erro='';const [a,m]=S.cfg.mes.split('-').map(Number);r.titulo='Escala de '+MESES[m-1]+' de '+a;S.res=r;}S.tab='escala';view();scrollTo(0,0);}
+  else if(t.id==='add'){S.func.push({nome:'Funcionario '+(S.func.length+1),ativo:true,peso:1,horas:0});save();view();}
+  else if(t.dataset.del){const i=+t.dataset.del;if(confirm('Remover '+S.func[i].nome+'?')){S.func.splice(i,1);S.sel=0;save();view();}}
+  else if(t.dataset.day){const n=S.func[S.sel].nome.trim();const a=new Set(S.un[n]||[]);a.has(t.dataset.day)?a.delete(t.dataset.day):a.add(t.dataset.day);S.un[n]=[...a];save();view();}
+  else if(t.dataset.modo){S.modo=t.dataset.modo;view();}
+  else if(t.id==='copy'){const tsv=['Data\tDia\tTurno\tHorario\tFuncionario 1\tFuncionario 2\tStatus'].concat(S.res.linhas.map(l=>[key(l.data).split('-').reverse().join('/'),l.dia,l.t,l.hr,l.a,l.b,l.ok?'OK':'ATENCAO'].join('\t'))).join('\n');
+    const ok=()=>{t.textContent='Copiado';setTimeout(()=>t.textContent='Copiar para planilha',1800)};
+    const fb=()=>{const x=document.createElement('textarea');x.value=tsv;document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(_){}x.remove()};
+    try{navigator.clipboard.writeText(tsv).then(ok,fb)}catch(_){fb()}}
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.f!==undefined){const f=S.func[+t.dataset.f],k=t.dataset.k;
+    if(k==='nome'){const o=f.nome.trim(),nn=t.value.trim();if(o!==nn&&S.un[o]){S.un[nn]=S.un[o];delete S.un[o];}f.nome=t.value;}
+    else if(k==='ativo')f.ativo=t.checked;else f[k]=Number(t.value)||0;save();}
+  else if(t.dataset.c){const k=t.dataset.c;S.cfg[k]=k==='mes'?t.value:(Number(t.value)||0);save();}});
+document.addEventListener('change',e=>{if(e.target.id==='sel'){S.sel=+e.target.value;save();view();}});
+view();
+</script>
+</body>
+</html>
